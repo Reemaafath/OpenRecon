@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+
+{% block content %}
+<div class="or-card p-5 text-center my-5">
+    <i class="bi bi-exclamation-octagon fs-1 text-danger"></i>
+    <h2 class="mt-3">Error {{ code }}</h2>
+    <p class="text-secondary">{{ message }}</p>
+    <a href="{{ url_for('index') }}" class="btn btn-or-primary mt-2">
+        <i class="bi bi-house-door"></i> Back to Home
+    </a>
+</div>
+{% endblock %}

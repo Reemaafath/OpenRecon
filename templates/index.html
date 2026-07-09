@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<div class="or-hero text-center py-5 mb-5">
+    <div class="or-scan-line"></div>
+    <h1 class="display-5 fw-bold mb-3">
+        <i class="bi bi-fingerprint or-glow"></i> Username OSINT Correlator
+    </h1>
+    <p class="lead text-secondary col-lg-8 mx-auto">
+        Enter a username to correlate <strong>publicly available</strong> footprints across
+        GitHub, Reddit, and Gravatar. OpenRecon calculates a confidence score, estimates
+        digital exposure risk, and generates a downloadable report &mdash; using only
+        official public APIs.
+    </p>
+
+    <form action="{{ url_for('search') }}" method="POST" class="or-search-form mx-auto mt-4" autocomplete="off">
+        <div class="input-group input-group-lg">
+            <span class="input-group-text"><i class="bi bi-at"></i></span>
+            <input
+                type="text"
+                name="username"
+                class="form-control"
+                placeholder="e.g. torvalds, spez, octocat..."
+                pattern="[A-Za-z0-9_\-.]{1,39}"
+                title="Letters, numbers, dashes, underscores or dots only"
+                required
+                autofocus
+            >
+            <button class="btn btn-or-primary" type="submit">
+                <i class="bi bi-radar"></i> Scan
+            </button>
+        </div>
+        <div class="form-text mt-2 text-secondary">
+            Only public profile data is checked. No login credentials required or requested.
+        </div>
+    </form>
+
+    <div class="row justify-content-center mt-5 g-3">
+        <div class="col-6 col-md-3">
+            <div class="or-mini-card">
+                <i class="bi bi-github fs-2"></i>
+                <div class="small mt-1">GitHub</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="or-mini-card">
+                <i class="bi bi-reddit fs-2"></i>
+                <div class="small mt-1">Reddit</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="or-mini-card">
+                <i class="bi bi-camera-fill fs-2"></i>
+                <div class="small mt-1">Gravatar</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if history %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Scans</h5>
+        <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-light">View all</a>
+    </div>
+    <div class="table-responsive or-card p-2">
+        <table class="table table-dark table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Confidence</th>
+                    <th>Risk</th>
+                    <th>Platforms Found</th>
+                    <th>When</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in history %}
+                <tr>
+                    <td class="fw-semibold">{{ row['username'] }}</td>
+                    <td>{{ row['confidence_score'] }}%</td>
+                    <td>
+                        <span class="badge or-badge-{{ row['risk_level']|lower }}">{{ row['risk_level'] }}</span>
+                    </td>
+                    <td>
+                        {% if row['github_found'] %}<i class="bi bi-github text-success" title="GitHub"></i>{% endif %}
+                        {% if row['reddit_found'] %}<i class="bi bi-reddit text-success ms-1" title="Reddit"></i>{% endif %}
+                        {% if row['gravatar_found'] %}<i class="bi bi-camera-fill text-success ms-1" title="Gravatar"></i>{% endif %}
+                    </td>
+                    <td class="text-secondary small">{{ row['timestamp'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

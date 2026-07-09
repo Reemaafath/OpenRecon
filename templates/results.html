@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Results for {{ username }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-person-bounding-box"></i> Report: <span class="or-brand-accent">{{ username }}</span></h2>
+        <p class="text-secondary mb-0">Generated from public API data across {{ correlation.platforms_checked }} platforms.</p>
+    </div>
+    <div class="mt-3 mt-md-0">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-light me-2"><i class="bi bi-arrow-left"></i> New Search</a>
+        {% if report_filename %}
+        <a href="{{ url_for('download_report', filename=report_filename) }}" class="btn btn-or-primary">
+            <i class="bi bi-file-earmark-pdf-fill"></i> Download PDF Report
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ================= TOP STAT CARDS ================= -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="or-stat-card text-center">
+            <div class="or-stat-icon {{ 'text-success' if github.found else 'text-danger' }}">
+                <i class="bi bi-github"></i>
+            </div>
+            <div class="fw-semibold mt-2">GitHub</div>
+            <div class="small text-secondary">{{ 'Found' if github.found else 'Not Found' }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="or-stat-card text-center">
+            <div class="or-stat-icon {{ 'text-success' if reddit.found else 'text-danger' }}">
+                <i class="bi bi-reddit"></i>
+            </div>
+            <div class="fw-semibold mt-2">Reddit</div>
+            <div class="small text-secondary">{{ 'Found' if reddit.found else 'Not Found' }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="or-stat-card text-center">
+            <div class="or-stat-icon {{ 'text-success' if gravatar.found else 'text-danger' }}">
+                <i class="bi bi-camera-fill"></i>
+            </div>
+            <div class="fw-semibold mt-2">Gravatar</div>
+            <div class="small text-secondary">{{ 'Found' if gravatar.found else 'Not Found' }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="or-stat-card text-center or-risk-{{ correlation.risk_level|lower }}">
+            <div class="or-stat-icon"><i class="bi bi-shield-exclamation"></i></div>
+            <div class="fw-semibold mt-2">Risk: {{ correlation.risk_level }}</div>
+            <div class="small text-secondary">Exposure Level</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Confidence Score Gauge -->
+    <div class="col-lg-4">
+        <div class="or-card h-100 p-4 text-center">
+            <h6 class="text-secondary text-uppercase small mb-3">Correlation Confidence</h6>
+            <div class="or-gauge-wrap mx-auto">
+                <canvas id="confidenceGauge"></canvas>
+                <div class="or-gauge-label">{{ correlation.confidence_score }}%</div>
+            </div>
+            <p class="small text-secondary mt-3 mb-0">{{ correlation.risk_description }}</p>
+        </div>
+    </div>
+
+    <!-- Platforms found vs not found chart -->
+    <div class="col-lg-4">
+        <div class="or-card h-100 p-4">
+            <h6 class="text-secondary text-uppercase small mb-3 text-center">Platform Footprint</h6>
+            <canvas id="platformChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Score breakdown -->
+    <div class="col-lg-4">
+        <div class="or-card h-100 p-4">
+            <h6 class="text-secondary text-uppercase small mb-3">Score Breakdown</h6>
+            <ul class="list-group list-group-flush">
+                {% for rule in correlation.score_breakdown %}
+                <li class="list-group-item or-list-item d-flex justify-content-between align-items-center">
+                    <span>
+                        <i class="bi {{ 'bi-check-circle-fill text-success' if rule.matched else 'bi-x-circle text-secondary' }} me-2"></i>
+                        {{ rule.rule }}
+                    </span>
+                    <span class="badge {{ 'bg-success' if rule.matched else 'bg-secondary' }}">
+                        {{ '+' ~ rule.points if rule.matched else '+0' }}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- ================= DETAILED PLATFORM CARDS ================= -->
+<div class="row g-4">
+    <!-- GitHub -->
+    <div class="col-md-4">
+        <div class="or-card p-4 h-100">
+            <div class="d-flex align-items-center mb-3">
+                <i class="bi bi-github fs-3 me-2"></i>
+                <h5 class="mb-0">GitHub</h5>
+            </div>
+            {% if github.found %}
+                <div class="d-flex align-items-center mb-3">
+                    {% if github.avatar_url %}
+                    <img src="{{ github.avatar_url }}" class="or-avatar me-3" alt="avatar">
+                    {% endif %}
+                    <div>
+                        <div class="fw-semibold">{{ github.display_name or username }}</div>
+                        <a href="{{ github.profile_url }}" target="_blank" rel="noopener" class="small">{{ github.profile_url }}</a>
+                    </div>
+                </div>
+                {% if github.bio %}<p class="small">{{ github.bio }}</p>{% endif %}
+                <ul class="list-unstyled small text-secondary mb-0">
+                    <li><i class="bi bi-journal-code"></i> Public repos: {{ github.public_repos }}</li>
+                    <li><i class="bi bi-people-fill"></i> Followers: {{ github.followers }}</li>
+                    {% if github.website %}<li><i class="bi bi-link-45deg"></i> {{ github.website }}</li>{% endif %}
+                </ul>
+            {% elif github.error %}
+                <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> {{ github.error }}</div>
+            {% else %}
+                <p class="text-secondary small mb-0"><i class="bi bi-slash-circle"></i> No public GitHub profile found for this username.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Reddit -->
+    <div class="col-md-4">
+        <div class="or-card p-4 h-100">
+            <div class="d-flex align-items-center mb-3">
+                <i class="bi bi-reddit fs-3 me-2"></i>
+                <h5 class="mb-0">Reddit</h5>
+            </div>
+            {% if reddit.found %}
+                <div class="d-flex align-items-center mb-3">
+                    {% if reddit.avatar_url %}
+                    <img src="{{ reddit.avatar_url }}" class="or-avatar me-3" alt="avatar">
+                    {% endif %}
+                    <div>
+                        <div class="fw-semibold">u/{{ username }}</div>
+                        <a href="{{ reddit.profile_url }}" target="_blank" rel="noopener" class="small">{{ reddit.profile_url }}</a>
+                    </div>
+                </div>
+                {% if reddit.bio %}<p class="small">{{ reddit.bio }}</p>{% endif %}
+                <ul class="list-unstyled small text-secondary mb-0">
+                    <li><i class="bi bi-star-fill"></i> Karma: {{ reddit.karma }}</li>
+                    {% if reddit.account_created %}<li><i class="bi bi-calendar3"></i> Account created: {{ reddit.account_created }}</li>{% endif %}
+                </ul>
+            {% elif reddit.error %}
+                <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> {{ reddit.error }}</div>
+            {% else %}
+                <p class="text-secondary small mb-0"><i class="bi bi-slash-circle"></i> No public Reddit profile found for this username.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Gravatar -->
+    <div class="col-md-4">
+        <div class="or-card p-4 h-100">
+            <div class="d-flex align-items-center mb-3">
+                <i class="bi bi-camera-fill fs-3 me-2"></i>
+                <h5 class="mb-0">Gravatar</h5>
+            </div>
+            {% if gravatar.found %}
+                <div class="d-flex align-items-center mb-3">
+                    {% if gravatar.avatar_url %}
+                    <img src="{{ gravatar.avatar_url }}" class="or-avatar me-3" alt="avatar">
+                    {% endif %}
+                    <div>
+                        <div class="fw-semibold">{{ gravatar.display_name or username }}</div>
+                        <a href="{{ gravatar.profile_url }}" target="_blank" rel="noopener" class="small">{{ gravatar.profile_url }}</a>
+                    </div>
+                </div>
+                {% if gravatar.bio %}<p class="small">{{ gravatar.bio }}</p>{% endif %}
+                {% if gravatar.website %}
+                <ul class="list-unstyled small text-secondary mb-0">
+                    <li><i class="bi bi-link-45deg"></i> {{ gravatar.website }}</li>
+                </ul>
+                {% endif %}
+            {% elif gravatar.error %}
+                <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> {{ gravatar.error }}</div>
+            {% else %}
+                <p class="text-secondary small mb-0"><i class="bi bi-slash-circle"></i> No public Gravatar profile slug claimed for this username.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Data passed from Flask to JavaScript for chart rendering
+    const platformLabels = ["GitHub", "Reddit", "Gravatar"];
+    const platformFound = [
+        {{ 1 if github.found else 0 }},
+        {{ 1 if reddit.found else 0 }},
+        {{ 1 if gravatar.found else 0 }}
+    ];
+    const confidenceScore = {{ correlation.confidence_score }};
+
+    document.addEventListener("DOMContentLoaded", function () {
+        initPlatformChart(platformLabels, platformFound);
+        initConfidenceGauge(confidenceScore);
+    });
+</script>
+{% endblock %}
