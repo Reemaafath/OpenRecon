@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenRecon - Username OSINT Correlator</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top or-navbar">
+    <div class="container">
+        <a class="navbar-brand or-brand" href="#" data-nav="search">
+            <i class="bi bi-shield-lock-fill"></i> Open<span class="or-brand-accent">Recon</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="#" data-nav="search"><i class="bi bi-search"></i> Search</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" data-nav="history"><i class="bi bi-clock-history"></i> History</a></li>
+                <li class="nav-item"><a class="nav-link" href="https://github.com" target="_blank" rel="noopener"><i class="bi bi-github"></i> GitHub API</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <div id="alertBox"></div>
+
+    <!-- ================= SEARCH VIEW ================= -->
+    <section id="view-search">
+        <div class="or-hero text-center py-5 mb-5">
+            <div class="or-scan-line"></div>
+            <h1 class="display-5 fw-bold mb-3"><i class="bi bi-fingerprint or-glow"></i> Username OSINT Correlator</h1>
+            <p class="lead text-secondary col-lg-8 mx-auto">
+                Enter a username to correlate <strong>publicly available</strong> footprints across
+                GitHub, Reddit, and Gravatar. OpenRecon calculates a confidence score, estimates
+                digital exposure risk, and generates a downloadable report &mdash; using only
+                official public APIs, entirely in your browser.
+            </p>
+
+            <form id="searchForm" class="or-search-form mx-auto mt-4" autocomplete="off">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text"><i class="bi bi-at"></i></span>
+                    <input type="text" id="usernameInput" class="form-control"
+                           placeholder="e.g. torvalds, spez, octocat..."
+                           pattern="[A-Za-z0-9_\-.]{1,39}" required autofocus>
+                    <button class="btn btn-or-primary" type="submit" id="scanBtn">
+                        <i class="bi bi-radar"></i> Scan
+                    </button>
+                </div>
+                <div class="form-text mt-2 text-secondary">
+                    Only public profile data is checked. No login credentials required or requested.
+                </div>
+            </form>
+
+            <div class="row justify-content-center mt-5 g-3">
+                <div class="col-6 col-md-3"><div class="or-mini-card"><i class="bi bi-github fs-2"></i><div class="small mt-1">GitHub</div></div></div>
+                <div class="col-6 col-md-3"><div class="or-mini-card"><i class="bi bi-reddit fs-2"></i><div class="small mt-1">Reddit</div></div></div>
+                <div class="col-6 col-md-3"><div class="or-mini-card"><i class="bi bi-camera-fill fs-2"></i><div class="small mt-1">Gravatar</div></div></div>
+            </div>
+        </div>
+
+        <div id="recentTableWrap"></div>
+    </section>
+
+    <!-- ================= RESULTS VIEW ================= -->
+    <section id="view-results" class="d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1"><i class="bi bi-person-bounding-box"></i> Report: <span class="or-brand-accent" id="resultsUsername"></span></h2>
+                <p class="text-secondary mb-0" id="resultsSubtitle"></p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a href="#" data-nav="search" class="btn btn-outline-light me-2"><i class="bi bi-arrow-left"></i> New Search</a>
+                <button class="btn btn-or-primary" id="downloadPdfBtn"><i class="bi bi-file-earmark-pdf-fill"></i> Download PDF Report</button>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="or-stat-card text-center">
+                    <div class="or-stat-icon" id="githubStatIcon"><i class="bi bi-github"></i></div>
+                    <div class="fw-semibold mt-2">GitHub</div>
+                    <div class="small text-secondary" id="githubStatLabel">-</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="or-stat-card text-center">
+                    <div class="or-stat-icon" id="redditStatIcon"><i class="bi bi-reddit"></i></div>
+                    <div class="fw-semibold mt-2">Reddit</div>
+                    <div class="small text-secondary" id="redditStatLabel">-</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="or-stat-card text-center">
+                    <div class="or-stat-icon" id="gravatarStatIcon"><i class="bi bi-camera-fill"></i></div>
+                    <div class="fw-semibold mt-2">Gravatar</div>
+                    <div class="small text-secondary" id="gravatarStatLabel">-</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="or-stat-card text-center" id="riskStatCard">
+                    <div class="or-stat-icon"><i class="bi bi-shield-exclamation"></i></div>
+                    <div class="fw-semibold mt-2" id="riskLabel">Risk: -</div>
+                    <div class="small text-secondary">Exposure Level</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <div class="or-card h-100 p-4 text-center">
+                    <h6 class="text-secondary text-uppercase small mb-3">Correlation Confidence</h6>
+                    <div class="or-gauge-wrap mx-auto">
+                        <canvas id="confidenceGauge"></canvas>
+                        <div class="or-gauge-label" id="gaugeLabel">0%</div>
+                    </div>
+                    <p class="small text-secondary mt-3 mb-0" id="riskDescription"></p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="or-card h-100 p-4">
+                    <h6 class="text-secondary text-uppercase small mb-3 text-center">Platform Footprint</h6>
+                    <canvas id="platformChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="or-card h-100 p-4">
+                    <h6 class="text-secondary text-uppercase small mb-3">Score Breakdown</h6>
+                    <ul class="list-group list-group-flush" id="scoreBreakdownList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="or-card p-4 h-100">
+                    <div class="d-flex align-items-center mb-3"><i class="bi bi-github fs-3 me-2"></i><h5 class="mb-0">GitHub</h5></div>
+                    <div id="githubCard"></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="or-card p-4 h-100">
+                    <div class="d-flex align-items-center mb-3"><i class="bi bi-reddit fs-3 me-2"></i><h5 class="mb-0">Reddit</h5></div>
+                    <div id="redditCard"></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="or-card p-4 h-100">
+                    <div class="d-flex align-items-center mb-3"><i class="bi bi-camera-fill fs-3 me-2"></i><h5 class="mb-0">Gravatar</h5></div>
+                    <div id="gravatarCard"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= HISTORY VIEW ================= -->
+    <section id="view-history" class="d-none">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0"><i class="bi bi-clock-history"></i> Search History</h2>
+            <div>
+                <button class="btn btn-outline-danger me-2" id="clearHistoryBtn"><i class="bi bi-trash"></i> Clear History</button>
+                <a href="#" data-nav="search" class="btn btn-or-primary"><i class="bi bi-plus-lg"></i> New Search</a>
+            </div>
+        </div>
+        <div id="historyTableWrap"></div>
+    </section>
+</div>
+
+<footer class="or-footer text-center py-4 mt-5">
+    <div class="container">
+        <p class="mb-1"><i class="bi bi-shield-check"></i> OpenRecon &mdash; Ethical OSINT Correlator</p>
+        <p class="small text-secondary mb-0">
+            Runs entirely in your browser. Uses only public APIs (GitHub, Reddit via CORS relay, Gravatar via CORS relay).
+            No private data access, scraping, or unauthorized activity is performed. History is stored locally on this device only.
+        </p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
