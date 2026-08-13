@@ -1,0 +1,253 @@
+/* ==========================================================
+   OpenRecon - Dark Cybersecurity Theme
+   ========================================================== */
+
+:root {
+    --or-bg: #060a12;
+    --or-bg-alt: #0b1220;
+    --or-card: #101a2c;
+    --or-border: #1f2b45;
+    --or-accent: #00e5c7;
+    --or-accent-2: #4f8bff;
+    --or-danger: #ff5470;
+    --or-warning: #ffb84d;
+    --or-text: #dbe4f0;
+    --or-text-secondary: #7d8bab;
+}
+
+body {
+    background:
+        radial-gradient(circle at 15% 0%, rgba(0, 229, 199, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(79, 139, 255, 0.08), transparent 40%),
+        var(--or-bg);
+    color: var(--or-text);
+    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    min-height: 100vh;
+}
+
+code, .or-mono {
+    font-family: "JetBrains Mono", monospace;
+}
+
+/* ---------- Navbar ---------- */
+.or-navbar {
+    background: rgba(6, 10, 18, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--or-border);
+}
+
+.or-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--or-text) !important;
+}
+
+.or-brand-accent {
+    color: var(--or-accent);
+}
+
+.navbar .nav-link {
+    color: var(--or-text-secondary) !important;
+    transition: color 0.2s ease;
+}
+
+.navbar .nav-link:hover {
+    color: var(--or-accent) !important;
+}
+
+/* ---------- Hero ---------- */
+.or-hero {
+    position: relative;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(0, 229, 199, 0.06), transparent 60%);
+    border: 1px solid var(--or-border);
+    overflow: hidden;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+.or-scan-line {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--or-accent), transparent);
+    animation: scan 3.5s linear infinite;
+}
+
+@keyframes scan {
+    0%   { transform: translateY(0); opacity: 0.9; }
+    100% { transform: translateY(420px); opacity: 0; }
+}
+
+.or-glow {
+    color: var(--or-accent);
+    text-shadow: 0 0 18px rgba(0, 229, 199, 0.6);
+}
+
+.or-search-form {
+    max-width: 640px;
+}
+
+.or-search-form .input-group-text {
+    background: var(--or-card);
+    border: 1px solid var(--or-border);
+    color: var(--or-accent);
+}
+
+.or-search-form .form-control {
+    background: var(--or-card);
+    border: 1px solid var(--or-border);
+    color: var(--or-text);
+}
+
+.or-search-form .form-control:focus {
+    background: var(--or-card);
+    color: var(--or-text);
+    border-color: var(--or-accent);
+    box-shadow: 0 0 0 0.2rem rgba(0, 229, 199, 0.25);
+}
+
+.btn-or-primary {
+    background: linear-gradient(135deg, var(--or-accent), var(--or-accent-2));
+    border: none;
+    color: #001b18;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-or-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 229, 199, 0.25);
+    color: #001b18;
+}
+
+.or-mini-card {
+    background: var(--or-card);
+    border: 1px solid var(--or-border);
+    border-radius: 14px;
+    padding: 1rem;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.or-mini-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--or-accent);
+}
+
+/* ---------- Cards ---------- */
+.or-card {
+    background: var(--or-card);
+    border: 1px solid var(--or-border);
+    border-radius: 16px;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.or-list-item {
+    background: transparent !important;
+    border-color: var(--or-border) !important;
+    color: var(--or-text);
+}
+
+/* ---------- Stat cards on results page ---------- */
+.or-stat-card {
+    background: var(--or-card);
+    border: 1px solid var(--or-border);
+    border-radius: 16px;
+    padding: 1.25rem 0.5rem;
+    transition: transform 0.2s ease;
+}
+
+.or-stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.or-stat-icon {
+    font-size: 1.8rem;
+}
+
+.or-risk-minimal { box-shadow: inset 0 0 0 1px rgba(0, 229, 199, 0.4); }
+.or-risk-low      { box-shadow: inset 0 0 0 1px rgba(0, 229, 199, 0.4); }
+.or-risk-moderate { box-shadow: inset 0 0 0 1px rgba(255, 184, 77, 0.5); }
+.or-risk-high     { box-shadow: inset 0 0 0 1px rgba(255, 84, 112, 0.6); }
+
+/* ---------- Badges ---------- */
+.or-badge-minimal, .or-badge-low {
+    background-color: rgba(0, 229, 199, 0.15);
+    color: var(--or-accent);
+    border: 1px solid rgba(0, 229, 199, 0.4);
+}
+
+.or-badge-moderate {
+    background-color: rgba(255, 184, 77, 0.15);
+    color: var(--or-warning);
+    border: 1px solid rgba(255, 184, 77, 0.4);
+}
+
+.or-badge-high {
+    background-color: rgba(255, 84, 112, 0.15);
+    color: var(--or-danger);
+    border: 1px solid rgba(255, 84, 112, 0.4);
+}
+
+.badge.or-badge-minimal, .badge.or-badge-low, .badge.or-badge-moderate, .badge.or-badge-high {
+    font-weight: 600;
+    padding: 0.4em 0.7em;
+}
+
+/* ---------- Avatar ---------- */
+.or-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--or-border);
+}
+
+/* ---------- Gauge ---------- */
+.or-gauge-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+}
+
+.or-gauge-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--or-accent);
+}
+
+/* ---------- Alerts ---------- */
+.or-alert {
+    border: 1px solid var(--or-border);
+    border-radius: 12px;
+}
+
+/* ---------- Footer ---------- */
+.or-footer {
+    border-top: 1px solid var(--or-border);
+    color: var(--or-text-secondary);
+}
+
+/* ---------- Tables ---------- */
+.table-dark {
+    --bs-table-bg: transparent;
+}
+
+/* ---------- Responsive tweaks ---------- */
+@media (max-width: 576px) {
+    .or-hero {
+        padding: 2rem 0.5rem;
+    }
+    .or-gauge-wrap {
+        width: 160px;
+        height: 160px;
+    }
+}
