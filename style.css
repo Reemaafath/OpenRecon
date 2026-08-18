@@ -256,3 +256,17 @@ code, .or-mono {
         height: 160px;
     }
 }
+/* Fix invisible table text on light background */
+.table {
+    color: var(--or-text);
+}
+
+.table > :not(caption) > * > * {
+    color: var(--or-text);
+    background-color: transparent;
+}
+
+.table-dark {
+    --bs-table-color: var(--or-text);
+    --bs-table-bg: transparent;
+}
